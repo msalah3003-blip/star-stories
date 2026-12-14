@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" font-family="Segoe UI, Noto Naskh Arabic, sans-serif">
+<title>المسافة من الشمس: الأرض مقابل باركر</title><desc>مقارنة بين مسافة الأرض من الشمس 149.6 مليون كيلومتر وأقرب مسافة وصلتها مركبة باركر 6.1 مليون كيلومتر</desc>
+<rect width="680" height="300" fill="#fbfaf8"/>
+<text x="662" y="36" font-size="17" fill="#1d1d1f" text-anchor="start" direction="rtl">المسافة من الشمس: الأرض مقابل باركر</text>
+<text x="662" y="84" font-size="15" fill="#333" text-anchor="start" direction="rtl">الأرض (مليون كم)</text>
+<rect x="60.0" y="92" width="430.0" height="38" rx="5" fill="#2b4a6f" opacity="1.00"/>
+<text x="72.0" y="117" font-size="15" fill="#fff" text-anchor="start" direction="ltr" unicode-bidi="isolate">149.6</text>
+<text x="662" y="162" font-size="15" fill="#333" text-anchor="start" direction="rtl">باركر عند أقرب مرور (مليون كم)</text>
+<rect x="472.5" y="170" width="17.5" height="38" rx="5" fill="#2b4a6f" opacity="0.60"/>
+<text x="462.5" y="195" font-size="15" fill="#1d1d1f" text-anchor="end" direction="ltr" unicode-bidi="isolate">6.1</text>
+<text x="662" y="286" font-size="12" fill="#666" text-anchor="start" direction="rtl">الرسم مولّد من أرقام المقال — عالم واحد</text>
+</svg>
