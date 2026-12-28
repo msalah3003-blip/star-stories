@@ -1,0 +1,86 @@
+name: draft the pages with no article text
+
+# 2026-12-28 (agent-01MAVAQEGFY027E91946DHW2GY): three star-stories pages carry no article text,
+# only the player, the sources and the channel link. They are drafted, not deleted (Mohamed's rule):
+# noindex,follow so nothing is removed and the video stays reachable, and out of the sitemap so the
+# site never advertises an empty page. Reversible: delete the robots tag and re-add the url entries.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/wf_draft_empty_pages.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: draft-empty-pages
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add noindex and drop the sitemap entries
+        run: |
+          python3 - <<'PYEOF'
+          import re, sys
+
+          PAGES = ['Ahe0K92fK4M.html', 'H_EP-hcMtqY.html', 'W4h0q8u6gAQ.html']
+          ROBOTS = '<meta name="robots" content="noindex,follow">'
+
+          for p in PAGES:
+              s = open(p, encoding='utf-8').read()
+              if 'name="robots"' in s:
+                  print('already noindex %s' % p)
+                  continue
+              m = re.search(r'<meta name="description"[^>]*>\n', s)
+              if not m:
+                  print('NO ANCHOR %s' % p)
+                  sys.exit(1)
+              s = s[:m.end()] + ROBOTS + '\n' + s[m.end():]
+              open(p, 'w', encoding='utf-8').write(s)
+              print('noindex added %s' % p)
+
+          sm = open('sitemap.xml', encoding='utf-8').read()
+          before = sm.count('<loc>')
+          for p in PAGES:
+              sm = re.sub(r'<url><loc>https://msalah3003-blip\.github\.io/star-stories/' + re.escape(p) + r'</loc>[^<]*(<lastmod>[^<]*</lastmod>)?</url>\n?', '', sm)
+          open('sitemap.xml', 'w', encoding='utf-8').write(sm)
+          after = sm.count('<loc>')
+          print('sitemap locs: %d -> %d' % (before, after))
+
+          bad = []
+          for p in PAGES:
+              s = open(p, encoding='utf-8').read()
+              if ROBOTS not in s:
+                  bad.append(p + ' no robots tag')
+          if any(p in sm for p in PAGES):
+              bad.append('a drafted page is still in the sitemap')
+          if bad:
+              print('REFUSING: %s' % bad)
+              sys.exit(1)
+          print('verified: 3 pages noindex,follow and out of the sitemap')
+          PYEOF
+      - name: Commit
+        run: |
+          set -euo pipefail
+          git config user.name "agent-01MAVAQEGFY027E91946DHW2GY"
+          git config user.email "agent-01MAVAQEGFY027E91946DHW2GY@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git commit -m "star-stories: draft the three pages that carry no article text (noindex, out of sitemap)" \
+                     -m "Agent: agent-01MAVAQEGFY027E91946DHW2GY"
+          for i in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main || { git rebase --abort || true; sleep 5; continue; }
+            if git push origin HEAD:main; then echo pushed; exit 0; fi
+            sleep 8
+          done
+          echo "::error::push failed"
+          exit 1
